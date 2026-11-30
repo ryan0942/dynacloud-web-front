@@ -27,7 +27,10 @@ export const getCasesQuery = (
   locale: string,
   params: Nullable<GetCasesRequest>,
 ) => {
-  const filteredParams = filterEmpty({ ...params, limit: CASES_LIMIT });
+  const filteredParams = filterEmpty({
+    ...params,
+    limit: params.limit ?? CASES_LIMIT,
+  });
   return {
     queryKey: [locale, "cases", filteredParams],
     queryFn: () => getCases(filteredParams),

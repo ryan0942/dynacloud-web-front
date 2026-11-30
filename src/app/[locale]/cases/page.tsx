@@ -8,6 +8,7 @@ import { getLocale } from "next-intl/server";
 
 import CasePage from "@/components/cases";
 import {
+  CASES_LIMIT,
   getCaseCategoriesQuery,
   getCasesQuery,
   searchParamsCache,
@@ -84,7 +85,11 @@ export default async function Page({ searchParams }: PageProps) {
 
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery(
-    getCasesQuery(locale, { query, categoryId: caseCategoryId }),
+    getCasesQuery(locale, {
+      query,
+      categoryId: caseCategoryId,
+      limit: CASES_LIMIT * page,
+    }),
   );
   await queryClient.prefetchQuery(getCaseCategoriesQuery(locale));
 

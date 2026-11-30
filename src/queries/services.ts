@@ -34,7 +34,10 @@ export const getServicesQuery = (
   locale: string,
   params: Nullable<GetServicesRequest>,
 ) => {
-  const filteredParams = filterEmpty({ ...params, limit: SERVICES_LIMIT });
+  const filteredParams = filterEmpty({
+    ...params,
+    limit: params.limit ?? SERVICES_LIMIT,
+  });
   return {
     queryKey: [locale, "services", filteredParams],
     queryFn: () => getServices(filteredParams),

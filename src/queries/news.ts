@@ -27,7 +27,10 @@ export const getNewsQuery = (
   locale: string,
   params: Nullable<GetNewsRequest>,
 ) => {
-  const filteredParams = filterEmpty({ ...params, limit: NEWS_LIMIT });
+  const filteredParams = filterEmpty({
+    ...params,
+    limit: params.limit ?? NEWS_LIMIT,
+  });
   return {
     queryKey: [locale, "news", filteredParams],
     queryFn: () => getNews(filteredParams),

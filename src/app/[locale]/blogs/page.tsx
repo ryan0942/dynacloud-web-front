@@ -8,6 +8,7 @@ import { getLocale } from "next-intl/server";
 
 import BlogPage from "@/components/blogs";
 import {
+  BLOGS_LIMIT,
   getBlogCategoriesQuery,
   getBlogsQuery,
   searchParamsCache,
@@ -84,7 +85,11 @@ export default async function Page({ searchParams }: PageProps) {
 
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery(
-    getBlogsQuery(locale, { query, categoryId: blogCategoryId }),
+    getBlogsQuery(locale, {
+      query,
+      categoryId: blogCategoryId,
+      limit: BLOGS_LIMIT * page,
+    }),
   );
   await queryClient.prefetchQuery(getBlogCategoriesQuery(locale));
 

@@ -11,6 +11,7 @@ import {
   getServiceCategoriesQuery,
   getServicesQuery,
   searchParamsCache,
+  SERVICES_LIMIT,
 } from "@/queries/services";
 import { PageProps } from "@/types/common";
 
@@ -84,7 +85,11 @@ export default async function Page({ searchParams }: PageProps) {
 
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery(
-    getServicesQuery(locale, { query, categoryId: serviceCategoryId }),
+    getServicesQuery(locale, {
+      query,
+      categoryId: serviceCategoryId,
+      limit: SERVICES_LIMIT * page,
+    }),
   );
   await queryClient.prefetchQuery(getServiceCategoriesQuery(locale));
 

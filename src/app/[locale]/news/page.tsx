@@ -10,6 +10,7 @@ import NewsPage from "@/components/news";
 import {
   getNewsCategoriesQuery,
   getNewsQuery,
+  NEWS_LIMIT,
   searchParamsCache,
 } from "@/queries/news";
 import { PageProps } from "@/types/common";
@@ -84,7 +85,11 @@ export default async function Page({ searchParams }: PageProps) {
 
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery(
-    getNewsQuery(locale, { query, categoryId: newsCategoryId }),
+    getNewsQuery(locale, {
+      query,
+      categoryId: newsCategoryId,
+      limit: NEWS_LIMIT * page,
+    }),
   );
   await queryClient.prefetchQuery(getNewsCategoriesQuery(locale));
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
 import { GetBlogsIdRequest, GetBlogsRequest } from "@/types/api-request/blogs";
 import {
@@ -8,11 +9,13 @@ import {
   GetBlogsResponse,
 } from "@/types/api-response/blogs";
 
-/** 取得所有部落格, GET => /blogs */
+/** 取得所有部落格, GET => /blogs（limit 超過 API 上限時分批要） */
 export async function getBlogs(params: GetBlogsRequest) {
-  return serverFetcher<GetBlogsResponse>("/blogs", {
-    body: params,
-  });
+  return fetchFirstN(
+    (p: GetBlogsRequest) =>
+      serverFetcher<GetBlogsResponse>("/blogs", { body: p }),
+    params,
+  );
 }
 
 /** 取得所有部落格分類, GET => /blog-categories */

@@ -27,7 +27,10 @@ export const getBlogsQuery = (
   locale: string,
   params: Nullable<GetBlogsRequest>,
 ) => {
-  const filteredParams = filterEmpty({ ...params, limit: BLOGS_LIMIT });
+  const filteredParams = filterEmpty({
+    ...params,
+    limit: params.limit ?? BLOGS_LIMIT,
+  });
   return {
     queryKey: [locale, "blogs", filteredParams],
     queryFn: () => getBlogs(filteredParams),

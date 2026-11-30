@@ -33,8 +33,12 @@ cp .env.example .env
 ### 環境變數
 
 ```env
-NEXT_PUBLIC_API_HOST=   # 後端 API 位址
+NEXT_PUBLIC_API_HOST=             # 後端 API 位址
+NEXT_APP_URL=                     # 前台自己的網址（SEO、canonical 用）
+NEXT_PUBLIC_RECAPTCHA_SITE_KEY=   # reCAPTCHA site key（公開值）
 ```
+
+這 3 個值在 Docker build 時就會寫死進 image，部署時的值見下面的「Docker image」。
 
 ### 開發指令
 
@@ -79,7 +83,7 @@ docker push asia-east1-docker.pkg.dev/dynacloud/web/front-staging:<tag>
 ```
 
 - tag 是 commit hash 的前 12 碼。同一個 commit 重新 build 會覆蓋 registry 上同名的 tag。
-- image 約 2GB。
+- image 在 VM 上約 1.4GB（本機 Docker Desktop 顯示約 2GB）。
 - 完整步驟（上線、驗證、還原）見 monorepo 的 `deploy/production/DEPLOY.md`、`deploy/staging/README.md`。
 
 ### 手動 build（沒有 monorepo 的腳本時）

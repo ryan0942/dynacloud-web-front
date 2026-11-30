@@ -1,5 +1,6 @@
 "use server";
 
+import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
 import { GetNewsIdRequest, GetNewsRequest } from "@/types/api-request/news";
 import {
@@ -8,11 +9,12 @@ import {
   GetNewsResponse,
 } from "@/types/api-response/news";
 
-/** 取得所有新聞, GET => /news */
+/** 取得所有新聞, GET => /news（limit 超過 API 上限時分批要） */
 export async function getNews(params: GetNewsRequest) {
-  return serverFetcher<GetNewsResponse>("/news", {
-    body: params,
-  });
+  return fetchFirstN(
+    (p: GetNewsRequest) => serverFetcher<GetNewsResponse>("/news", { body: p }),
+    params,
+  );
 }
 
 /** 取得所有新聞分類, GET => /news-categories */

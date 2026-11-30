@@ -1,5 +1,6 @@
 "use server";
 
+import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
 import {
   GetServicesIdRequest,
@@ -11,11 +12,13 @@ import {
   GetServicesResponse,
 } from "@/types/api-response/services";
 
-/** 取得所有產品服務, GET => /services */
+/** 取得所有產品服務, GET => /services（limit 超過 API 上限時分批要） */
 export async function getServices(params: GetServicesRequest) {
-  return serverFetcher<GetServicesResponse>("/services", {
-    body: params,
-  });
+  return fetchFirstN(
+    (p: GetServicesRequest) =>
+      serverFetcher<GetServicesResponse>("/services", { body: p }),
+    params,
+  );
 }
 
 /** 取得所有產品服務分類, GET => /service-categories */

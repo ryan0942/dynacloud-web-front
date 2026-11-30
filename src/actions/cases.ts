@@ -1,5 +1,6 @@
 "use server";
 
+import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
 import { GetCasesIdRequest, GetCasesRequest } from "@/types/api-request/cases";
 import {
@@ -8,11 +9,13 @@ import {
   GetCasesResponse,
 } from "@/types/api-response/cases";
 
-/** 取得所有案例, GET => /cases */
+/** 取得所有案例, GET => /cases（limit 超過 API 上限時分批要） */
 export async function getCases(params: GetCasesRequest) {
-  return serverFetcher<GetCasesResponse>("/cases", {
-    body: params,
-  });
+  return fetchFirstN(
+    (p: GetCasesRequest) =>
+      serverFetcher<GetCasesResponse>("/cases", { body: p }),
+    params,
+  );
 }
 
 /** 取得所有案例分類, GET => /case-categories */
