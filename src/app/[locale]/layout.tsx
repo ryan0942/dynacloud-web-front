@@ -3,6 +3,7 @@ import "@/styles/globals.css";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import { Metadata } from "next";
 import { Urbanist } from "next/font/google";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { NuqsAdapter } from "nuqs/adapters/next";
@@ -15,6 +16,7 @@ import { QueryProvider } from "@/components/providers/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { routing } from "@/i18n/routing";
+import { NONCE_HEADER } from "@/lib/csp";
 
 import LayoutLoading from "./loading";
 
@@ -97,9 +99,12 @@ export default async function LocaleLayout({ children, params }: Props) {
     notFound();
   }
 
+  // middleware 每個請求產生的 CSP nonce（見 lib/csp.ts）
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
+
   return (
     <html suppressHydrationWarning lang={locale === "tw" ? "zh-TW" : "en-US"}>
-      <GoogleTagManager gtmId="GTM-WZP689ZH" />
+      <GoogleTagManager gtmId="GTM-WZP689ZH" nonce={nonce} />
       <body
         className={`${inter.className} bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100`}
       >
@@ -112,6 +117,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                 enableSystem
                 attribute="class"
                 defaultTheme="light"
+                nonce={nonce}
               >
                 <Header />
                 {children}
@@ -123,7 +129,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           </NuqsAdapter>
         </NextIntlClientProvider>
       </body>
-      <GoogleAnalytics gaId="G-SVZ5X5F55C" />
+      <GoogleAnalytics gaId="G-SVZ5X5F55C" nonce={nonce} />
     </html>
   );
 }

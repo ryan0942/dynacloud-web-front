@@ -7,6 +7,7 @@ import { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 
 import ContactUsPage from "@/components/contact-us";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { getCompanyInfoQuery } from "@/queries/company-info";
 
 /** 產生 ContactPage JSON-LD */
@@ -87,7 +88,7 @@ export default async function Page() {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
       <ContactUsPage />

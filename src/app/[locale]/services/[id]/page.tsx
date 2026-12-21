@@ -9,6 +9,7 @@ import { getLocale } from "next-intl/server";
 
 import ServiceDetails from "@/components/services/service-details";
 import { PageTransition } from "@/components/ui/page-transition";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { getServiceIdQuery } from "@/queries/services";
 import { GetServiceIdResponse } from "@/types/api-response/services";
 
@@ -60,7 +61,7 @@ export default async function ServiceDetailsPage({
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
       <PageTransition>

@@ -9,6 +9,7 @@ import { getLocale } from "next-intl/server";
 
 import CaseDetails from "@/components/cases/case-details";
 import { PageTransition } from "@/components/ui/page-transition";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { getCasesIdQuery } from "@/queries/cases";
 import { GetCaseIdResponse } from "@/types/api-response/cases";
 
@@ -76,7 +77,7 @@ export default async function CaseDetailsPage({
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
       <PageTransition>

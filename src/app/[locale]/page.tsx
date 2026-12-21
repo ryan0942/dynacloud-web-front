@@ -14,6 +14,7 @@ import { Customers } from "@/components/home/customers";
 import { News } from "@/components/home/news";
 import { Services } from "@/components/home/services";
 import { PageTransition } from "@/components/ui/page-transition";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { getAboutQuery } from "@/queries/about";
 import { getBlogCategoriesQuery, getBlogsQuery } from "@/queries/blogs";
 import { getCaseCategoriesQuery, getCasesQuery } from "@/queries/cases";
@@ -109,7 +110,7 @@ export default async function HomePage() {
       {jsonLdArray.map((jsonLd, index) => (
         <script
           key={index}
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
           type="application/ld+json"
         />
       ))}

@@ -7,6 +7,7 @@ import { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 
 import ServicesPage from "@/components/services";
+import { serializeJsonLd } from "@/lib/json-ld";
 import {
   getServiceCategoriesQuery,
   getServicesQuery,
@@ -98,7 +99,7 @@ export default async function Page({ searchParams }: PageProps) {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
       <ServicesPage />

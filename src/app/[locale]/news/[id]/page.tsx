@@ -9,6 +9,7 @@ import { getLocale } from "next-intl/server";
 
 import NewsDetails from "@/components/news/news-details";
 import { PageTransition } from "@/components/ui/page-transition";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { getNewsIdQuery } from "@/queries/news";
 import { GetNewsIdResponse } from "@/types/api-response/news";
 
@@ -69,7 +70,7 @@ export default async function NewsDetailsPage({
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
       <PageTransition>

@@ -7,6 +7,7 @@ import { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 
 import PrivacyPolicyPage from "@/components/privacy-policy";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { getPrivacyPolicyQuery } from "@/queries/privacy-policy";
 
 /** 將 HTML 字串轉換為純文字 */
@@ -122,7 +123,7 @@ export default async function Page() {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
       <PrivacyPolicyPage />

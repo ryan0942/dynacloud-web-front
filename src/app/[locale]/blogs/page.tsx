@@ -7,6 +7,7 @@ import { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 
 import BlogPage from "@/components/blogs";
+import { serializeJsonLd } from "@/lib/json-ld";
 import {
   BLOGS_LIMIT,
   getBlogCategoriesQuery,
@@ -98,7 +99,7 @@ export default async function Page({ searchParams }: PageProps) {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
       <BlogPage />
