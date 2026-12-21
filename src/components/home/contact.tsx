@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { Clock, Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import type React from "react";
@@ -14,6 +14,7 @@ import { postContact } from "@/actions/contact";
 import { AnimatedText } from "@/components/ui/animated-text";
 import { Button } from "@/components/ui/button";
 import { getCompanyInfoQuery } from "@/queries/company-info";
+import { CONTACT_MAX_LENGTH } from "@/types/api-request/contact";
 
 type FormData = {
   name: string;
@@ -34,6 +35,7 @@ export function ContactSection() {
   });
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const recaptchaRef = useRef<ReCAPTCHA>(null);
 
   const handleChange = (
@@ -49,28 +51,38 @@ export function ContactSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // 送出中不再重複送出（連點、按 Enter），避免寫入兩筆、寄兩封信
+    if (isSubmitting) return;
 
     if (!recaptchaToken) {
       toast.error(t("PleaseCompleteRecaptcha"));
       return;
     }
 
-    // Handle form submission logic here
-    const response = await postContact(formData);
-    if (response.success) {
-      // Reset form
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        message: "",
-      });
-      // Reset reCAPTCHA
+    setIsSubmitting(true);
+    try {
+      // token 由 API 向 Google 驗證（不通過回 400）
+      const response = await postContact({ ...formData, recaptchaToken });
+      if (response.success) {
+        // Reset form
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          message: "",
+        });
+        toast.success(t("Toast.MessageSentSuccess"));
+      } else {
+        toast.error(t("Toast.MessageSentError"));
+      }
+    } catch {
+      // 回應不是 JSON（例如 LB 502、nginx 403）或連不上 API 時，server action 會拋錯；原因記在 server 的 log
+      toast.error(t("Toast.MessageSentError"));
+    } finally {
+      // token 只能驗證一次：成功或失敗都要重新勾選 reCAPTCHA 才能再送
       recaptchaRef.current?.reset();
       setRecaptchaToken(null);
-      toast.success(t("Toast.MessageSentSuccess"));
-    } else {
-      toast.error(t("Toast.MessageSentError"));
+      setIsSubmitting(false);
     }
   };
 
@@ -144,6 +156,7 @@ export function ContactSection() {
                 required
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 id="name"
+                maxLength={CONTACT_MAX_LENGTH.name}
                 name="name"
                 type="text"
                 value={formData.name}
@@ -162,6 +175,7 @@ export function ContactSection() {
                 required
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 id="email"
+                maxLength={CONTACT_MAX_LENGTH.email}
                 name="email"
                 type="email"
                 value={formData.email}
@@ -180,6 +194,7 @@ export function ContactSection() {
                 required
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 id="phone"
+                maxLength={CONTACT_MAX_LENGTH.phone}
                 name="phone"
                 type="tel"
                 value={formData.phone}
@@ -198,11 +213,15 @@ export function ContactSection() {
                 required
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 id="message"
+                maxLength={CONTACT_MAX_LENGTH.message}
                 name="message"
                 rows={5}
                 value={formData.message}
                 onChange={handleChange}
               ></textarea>
+              <p className="mt-1 text-right text-xs text-gray-500 dark:text-gray-400">
+                {formData.message.length} / {CONTACT_MAX_LENGTH.message}
+              </p>
             </div>
 
             <div>
@@ -245,21 +264,30 @@ export function ContactSection() {
             <div>
               <Button
                 className="group bg-primary text-white hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800"
-                disabled={!recaptchaToken || !agreedToPrivacy}
+                disabled={!recaptchaToken || !agreedToPrivacy || isSubmitting}
                 type="submit"
               >
-                <Send className="mr-2 size-4" /> {t("SendMessage")}
-                <motion.span
-                  animate={{ x: [0, 5, 0] }}
-                  className="ml-2"
-                  transition={{
-                    repeat: Number.POSITIVE_INFINITY,
-                    duration: 1.5,
-                    ease: "easeInOut",
-                  }}
-                >
-                  →
-                </motion.span>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 size-4 animate-spin" />{" "}
+                    {t("SendingMessage")}
+                  </>
+                ) : (
+                  <>
+                    <Send className="mr-2 size-4" /> {t("SendMessage")}
+                    <motion.span
+                      animate={{ x: [0, 5, 0] }}
+                      className="ml-2"
+                      transition={{
+                        repeat: Number.POSITIVE_INFINITY,
+                        duration: 1.5,
+                        ease: "easeInOut",
+                      }}
+                    >
+                      →
+                    </motion.span>
+                  </>
+                )}
               </Button>
             </div>
           </form>

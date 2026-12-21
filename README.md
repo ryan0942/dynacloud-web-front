@@ -63,7 +63,7 @@ pnpm lint     # 執行 ESLint 檢查
 
 - 因為網址寫死了，**staging 和 production 要分開 build**：production 用 `front`，staging 用 `front-staging`。
 - 這 3 個值都是公開資訊，瀏覽器本來就看得到。**不要把任何 secret 當成 build arg，或取名成 `NEXT_PUBLIC_*`**：它會留在 image 裡，`NEXT_PUBLIC_*` 還會直接送到每個訪客的瀏覽器。
-- 執行時 compose 也會設定同樣 3 個值。要改網址或 reCAPTCHA key 時，build 腳本和 compose 都要改，然後重新 build。
+- 執行時 compose 也會設定同樣 3 個值。要改網址或 reCAPTCHA key 時，build 腳本和 compose 都要改，然後重新 build。production 的 compose 改 monorepo 的 `deploy/production/docker-compose.yml` 再傳到 VM（見 `deploy/production/DEPLOY.md` 的「改 compose 設定」）。
 
 ### 一般做法：用 monorepo 的腳本
 
