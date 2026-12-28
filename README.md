@@ -40,6 +40,12 @@ NEXT_PUBLIC_RECAPTCHA_SITE_KEY=   # reCAPTCHA site key（公開值）
 
 這 3 個值在 Docker build 時就會寫死進 image，部署時的值見下面的「Docker image」。
 
+另外有一個選填的 secret `REVALIDATE_SECRET`，執行時才讀取，不要放進 build arg（見下面的「快取」）。
+
+### 快取
+
+公開內容的 GET 快取 60 秒（`src/lib/content-cache.ts`），只放記憶體；關鍵字搜尋不快取。後台儲存後，API 會帶 `REVALIDATE_SECRET` 呼叫 `POST /api/revalidate` 立即清除。沒設定或通知失敗時，快取過期後的第一個請求仍是舊內容，之後才更新。
+
 ### 開發指令
 
 ```bash

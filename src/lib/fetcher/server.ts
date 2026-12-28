@@ -3,6 +3,7 @@
 import { getLocale } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
+import { CONTENT_CACHE_SECONDS, CONTENT_CACHE_TAG } from "@/lib/content-cache";
 import { BaseResponse } from "@/types/api-response";
 
 import { localeToAcceptLanguage, objectToQueryString } from "./helpers";
@@ -75,10 +76,21 @@ export async function serverFetcher<
     }
   }
 
+  // 公開內容快取（見 lib/content-cache.ts）。關鍵字搜尋的組合沒有上限，不放進快取
+  const cacheable = method === "GET" && !finalConfig.body?.query;
+
   const response = await fetch(url, {
     method,
     headers,
     body,
+    ...(cacheable
+      ? {
+          next: {
+            revalidate: CONTENT_CACHE_SECONDS,
+            tags: [CONTENT_CACHE_TAG],
+          },
+        }
+      : { cache: "no-store" as const }),
   });
 
   // 錯誤處理
