@@ -1,8 +1,8 @@
 /**
  * 前台的 Content Security Policy（見根目錄 plan-security-headers-2026-12.md 步驟 5、7）。
  *
- * 目前是 Report-Only：違規只會出現在瀏覽器的 console，不會擋任何東西。
- * 觀察沒有問題後，把 CSP_HEADER 改成 "Content-Security-Policy" 就會開始強制。
+ * 強制模式：不在白名單的 script、iframe、連線會被瀏覽器擋下。新增第三方服務時要一起加進來。
+ * 出問題要暫時放行時，把 CSP_HEADER 改回 "Content-Security-Policy-Report-Only"（只在 console 記錄）。
  *
  * script-src 用 nonce + 'strict-dynamic'：
  * - Next.js 會從 request 的 CSP header 讀出 nonce，自動加到它產生的 <script>
@@ -11,7 +11,7 @@
  * - 'unsafe-inline' 和 https: 只給不支援 'strict-dynamic' 的舊瀏覽器；新瀏覽器看到 nonce 會忽略它們
  * - <script type="application/ld+json"> 不會執行，不受 CSP 管
  */
-export const CSP_HEADER = "Content-Security-Policy-Report-Only";
+export const CSP_HEADER = "Content-Security-Policy";
 
 /** layout 用這個 request header 拿 nonce */
 export const NONCE_HEADER = "x-nonce";

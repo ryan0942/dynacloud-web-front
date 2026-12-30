@@ -2,6 +2,7 @@
 
 import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
+import { withSanitizedContent } from "@/lib/sanitize-content";
 import { GetNewsIdRequest, GetNewsRequest } from "@/types/api-request/news";
 import {
   GetNewsCategoriesResponse,
@@ -24,5 +25,7 @@ export async function getNewsCategories() {
 
 /** 取得單個新聞, GET => /news/{id} */
 export async function getNewsById({ id }: GetNewsIdRequest) {
-  return serverFetcher<GetNewsIdResponse>(`/news/${id}`);
+  return withSanitizedContent(
+    serverFetcher<GetNewsIdResponse>(`/news/${encodeURIComponent(id)}`),
+  );
 }

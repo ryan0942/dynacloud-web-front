@@ -2,6 +2,7 @@
 
 import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
+import { withSanitizedContent } from "@/lib/sanitize-content";
 import {
   GetServicesIdRequest,
   GetServicesRequest,
@@ -28,5 +29,7 @@ export async function getServiceCategories() {
 
 /** 取得單一產品服務, GET => /services/{id} */
 export async function getServiceById({ id }: GetServicesIdRequest) {
-  return serverFetcher<GetServiceIdResponse>(`/services/${id}`);
+  return withSanitizedContent(
+    serverFetcher<GetServiceIdResponse>(`/services/${encodeURIComponent(id)}`),
+  );
 }

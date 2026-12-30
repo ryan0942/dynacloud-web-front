@@ -1,4 +1,6 @@
-"use server";
+// Next.js build 時內建處理，不用安裝套件；從瀏覽器端的程式 import 這個檔案會 build 失敗
+// eslint-disable-next-line import/no-unresolved
+import "server-only";
 
 import { getLocale } from "next-intl/server";
 
@@ -6,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { CONTENT_CACHE_SECONDS, CONTENT_CACHE_TAG } from "@/lib/content-cache";
 import { BaseResponse } from "@/types/api-response";
 
+import { resolveApiUrl } from "./api-url";
 import { localeToAcceptLanguage, objectToQueryString } from "./helpers";
 
 export type ServerRequestConfig = {
@@ -24,7 +27,13 @@ const defaultConfig: ServerRequestConfig = {
   responseType: "json",
 };
 
-/** Server Action 專用的 API fetcher */
+/**
+ * 在伺服器端呼叫 API，給 src/actions/* 使用。
+ *
+ * 不要在這個檔案加上 "use server"：那會讓每個 export 變成不用登入就能呼叫的公開端點，
+ * endpoint、method、headers、body 全部由對方決定（SSRF）。
+ * 對外只公開 src/actions/* 那些固定端點的 action。
+ */
 export async function serverFetcher<
   T,
   R extends ServerRequestConfig = ServerRequestConfig,
@@ -59,7 +68,17 @@ export async function serverFetcher<
     delete headers["Content-Type"];
   }
 
-  let url = `${process.env.NEXT_PUBLIC_API_HOST}${endpoint}`;
+  const apiUrl = resolveApiUrl(process.env.NEXT_PUBLIC_API_HOST, endpoint);
+  if (!apiUrl) {
+    console.error("不允許的 API 路徑");
+    return {
+      success: false,
+      result: null,
+      message: "不允許的 API 路徑",
+    } as R extends { responseType: "blob" } ? Blob : BaseResponse<T>;
+  }
+
+  let url = apiUrl;
   let body: string | FormData | undefined;
 
   if (finalConfig.body) {

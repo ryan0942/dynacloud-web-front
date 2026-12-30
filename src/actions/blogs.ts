@@ -2,6 +2,7 @@
 
 import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
+import { withSanitizedContent } from "@/lib/sanitize-content";
 import { GetBlogsIdRequest, GetBlogsRequest } from "@/types/api-request/blogs";
 import {
   GetBlogCategoriesResponse,
@@ -25,5 +26,7 @@ export async function getBlogCategories() {
 
 /** 取得單一部落格, GET => /blogs/{id} */
 export async function getBlogById({ id }: GetBlogsIdRequest) {
-  return serverFetcher<GetBlogIdResponse>(`/blogs/${id}`);
+  return withSanitizedContent(
+    serverFetcher<GetBlogIdResponse>(`/blogs/${encodeURIComponent(id)}`),
+  );
 }

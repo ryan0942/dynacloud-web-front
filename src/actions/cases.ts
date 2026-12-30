@@ -2,6 +2,7 @@
 
 import { fetchFirstN } from "@/lib/fetcher/paginate";
 import { serverFetcher } from "@/lib/fetcher/server";
+import { withSanitizedContent } from "@/lib/sanitize-content";
 import { GetCasesIdRequest, GetCasesRequest } from "@/types/api-request/cases";
 import {
   GetCaseCategoriesResponse,
@@ -25,5 +26,7 @@ export async function getCaseCategories() {
 
 /** 取得單一案例, GET => /cases/{id} */
 export async function getCaseById({ id }: GetCasesIdRequest) {
-  return serverFetcher<GetCaseIdResponse>(`/cases/${id}`);
+  return withSanitizedContent(
+    serverFetcher<GetCaseIdResponse>(`/cases/${encodeURIComponent(id)}`),
+  );
 }
